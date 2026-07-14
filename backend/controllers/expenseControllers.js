@@ -5,12 +5,13 @@ const User = require('../models/userModels');
 const addExpense = async(req,res)=>{
     const transaction = await db.transaction();
     try{
-        const {expenseAmount,description,category}=req.body;
-
+        const {expenseAmount,description,category,note}=req.body;
+          console.log(req.body);
         const  expense = await Expense.create({
             expenseAmount:expenseAmount,
             description:description,
             category:category,
+            note:note,
              userId: req.user.userId 
         },
         {transaction}
@@ -36,25 +37,71 @@ const addExpense = async(req,res)=>{
     }
 
 }
-const getExpense=async(req,res)=>{
+
+// const getExpense=async(req,res)=>{
    
-    try {
-         const expenses=await Expense.findAll(
-            {
-    where: {
-        userId: req.user.userId
-    }
-}
-         );
+//     try {
+//          const expenses=await Expense.findAll(
+//             {
+//     where: {
+//         userId: req.user.userId
+//     }
+// }
+//          );
 
-    res.status(200).json(expenses);
-    } catch (error) {
-        console.log(error);
-        res.status(500).send('error while fetching expenses');
+//     res.status(200).json(expenses);
+//     } catch (error) {
+//         console.log(error);
+//         res.status(500).send('error while fetching expenses');
         
+//     }
+
+// }
+
+const getExpense = async (req, res) => {
+
+    try {
+
+        const page = Number(req.query.page) || 1;
+        const ITEMS_PER_PAGE = 2;
+
+        const { count, rows } = await Expense.findAndCountAll({
+
+            where: {
+                userId: req.user.userId
+            },
+
+            limit: ITEMS_PER_PAGE,
+
+            offset: (page - 1) * ITEMS_PER_PAGE,
+
+            order: [["createdAt", "DESC"]]
+
+        });
+
+        res.status(200).json({
+
+            expenses: rows,
+
+            currentPage: page,
+
+            hasNextPage: ITEMS_PER_PAGE * page < count,
+
+            hasPreviousPage: page > 1,
+
+            lastPage: Math.ceil(count / ITEMS_PER_PAGE)
+
+        });
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.status(500).send("Error while fetching expenses");
+
     }
 
-}
+};
 const deletExpense = async (req, res) => {
     const transaction= await db.transaction();
     try {

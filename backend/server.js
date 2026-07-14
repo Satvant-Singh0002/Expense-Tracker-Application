@@ -34,10 +34,10 @@ app.use('/expenseUser',userRoutes);
 app.use('/login',loginRoutes);
 app.use('/premium',paymentRoutes);
 app.use('/premium', premiumRoutes);
-db.sync({alter:true}).then(()=>{
-    
+// db.sync({alter:true}).then(()=>{
+//    }) 
 const port = 4000;
 app.listen(port,()=>{
     console.log(`sever is runing on port ${port}`);
 })
-})
+

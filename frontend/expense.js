@@ -1,3 +1,5 @@
+
+
 document.getElementById("ExpenseForm").addEventListener("submit", addExpense);
 
 async function addExpense(e) {
@@ -6,6 +8,7 @@ async function addExpense(e) {
     expenseAmount: document.getElementById("expense").value,
     description: document.getElementById("description").value,
     category: document.getElementById("category").value,
+    note: document.getElementById("note").value
     
   };
   try {
@@ -15,7 +18,8 @@ async function addExpense(e) {
     const response = await axios.post("http://localhost:4000/expense/addExpense", expenseData, {
       headers: { Authorization: token },
     });
-    showOnScreen(response.data);
+    //showOnScreen(response.data);
+    await getExpenses(1);
   } catch (error) {
     console.log(error);
   }
@@ -123,18 +127,20 @@ window.addEventListener("DOMContentLoaded", async () => {
         }
 
         // Load Expenses
-        const response = await axios.get(
-            "http://localhost:4000/expense/getExpense",
-            {
-                headers: {
-                    Authorization: token
-                }
-            }
-        );
 
-        response.data.forEach((expense) => {
-            showOnScreen(expense);
-        });
+        // const response = await axios.get(
+        //     "http://localhost:4000/expense/getExpense",
+        //     {
+        //         headers: {
+        //             Authorization: token
+        //         }
+        //     }
+        // );
+
+        // response.data.forEach((expense) => {
+        //     showOnScreen(expense);
+        // });
+        await getExpenses(1);
 
     } catch (error) {
         console.log(error);
@@ -161,6 +167,33 @@ window.addEventListener("DOMContentLoaded", async () => {
         );
     }
 });
+async function getExpenses(page = 1) {
+
+    try {
+
+        const token = localStorage.getItem("token");
+
+        const response = await axios.get(
+            `http://localhost:4000/expense/getExpense?page=${page}`,
+            {
+                headers: {
+                    Authorization: token
+                }
+            }
+        );
+
+        document.getElementById("expenseList").innerHTML = "";
+
+        response.data.expenses.forEach(expense => {
+            showOnScreen(expense);
+        });
+
+        showPagination(response.data);
+
+    } catch (err) {
+        console.log(err);
+    }
+}
 
 async function buyPremium() {
   try {
@@ -279,4 +312,45 @@ async function downloadExpense(){
     console.log(err);
     alert("download failed");
   }
+}
+
+function showPagination(data){
+
+    const pagination = document.getElementById("pagination");
+
+    pagination.innerHTML = "";
+
+    if(data.hasPreviousPage){
+
+        const prev = document.createElement("button");
+
+        prev.innerText = "Previous";
+
+        prev.onclick = ()=>getExpenses(data.currentPage-1);
+
+        pagination.appendChild(prev);
+    }
+
+    for(let i=1;i<=data.lastPage;i++){
+
+        const btn=document.createElement("button");
+
+        btn.innerText=i;
+
+        btn.onclick=()=>getExpenses(i);
+
+        pagination.appendChild(btn);
+    }
+
+    if(data.hasNextPage){
+
+        const next=document.createElement("button");
+
+        next.innerText="Next";
+
+        next.onclick=()=>getExpenses(data.currentPage+1);
+
+        pagination.appendChild(next);
+    }
+
 }
