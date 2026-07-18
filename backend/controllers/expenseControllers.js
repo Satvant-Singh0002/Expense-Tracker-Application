@@ -38,25 +38,7 @@ const addExpense = async(req,res)=>{
 
 }
 
-// const getExpense=async(req,res)=>{
-   
-//     try {
-//          const expenses=await Expense.findAll(
-//             {
-//     where: {
-//         userId: req.user.userId
-//     }
-// }
-//          );
 
-//     res.status(200).json(expenses);
-//     } catch (error) {
-//         console.log(error);
-//         res.status(500).send('error while fetching expenses');
-        
-//     }
-
-// }
 
 const getExpense = async (req, res) => {
 

@@ -50,49 +50,7 @@ function showOnScreen(expense) {
   parent.appendChild(card);
 }
 
-// window.addEventListener("DOMContentLoaded", async () => {
-//   try {
-   
-//     const token = localStorage.getItem("token");
 
-// const payload = JSON.parse(atob(token.split(".")[1]));
-
-// const premiumBtn = document.getElementById("premiumBtn");
-
-
-// const premiumSection = document.getElementById("premiumSection");
-// const leaderboardBtn = document.getElementById("leaderboardBtn");
-
-// if (payload.isPremiumUser) {
-//     premiumBtn.style.display = "none";
-//     premiumSection.style.display = "flex";
-// } else {
-//     premiumBtn.style.display = "inline-block";
-//     premiumSection.style.display = "none";
-// }
-//     const response = await axios.get("http://localhost:4000/expense/getExpense", {
-//       headers: { Authorization: token },
-//     });
-//     response.data.forEach((element) => showOnScreen(element));
-//   } catch (error) {
-//     console.log(error);
-//   }
-
-//   // Pehle URL se try karo
-//   const urlParams = new URLSearchParams(window.location.search);
-//   let orderId = urlParams.get("order_id");
-
-//   // Nahi mila to localStorage se lo
-//   if (!orderId) {
-//     orderId = localStorage.getItem("pendingOrderId");
-//   }
-
-//   if (orderId) {
-//     localStorage.removeItem("pendingOrderId");
-//     await verifyAndShowResult(orderId);
-//     window.history.replaceState({}, document.title, window.location.pathname);
-//   }
-// });
 window.addEventListener("DOMContentLoaded", async () => {
     try {
 
@@ -126,20 +84,7 @@ window.addEventListener("DOMContentLoaded", async () => {
             }
         }
 
-        // Load Expenses
-
-        // const response = await axios.get(
-        //     "http://localhost:4000/expense/getExpense",
-        //     {
-        //         headers: {
-        //             Authorization: token
-        //         }
-        //     }
-        // );
-
-        // response.data.forEach((expense) => {
-        //     showOnScreen(expense);
-        // });
+       
         await getExpenses(1);
 
     } catch (error) {

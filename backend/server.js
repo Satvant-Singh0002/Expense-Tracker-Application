@@ -3,11 +3,26 @@ const app = express();
 const dotenv = require('dotenv');
 const path = require('path');
 
+//This loads your .env file into process.env
 dotenv.config({
     path: path.join(__dirname, '.env')
 });
 
+const helmet = require('helmet');
+const compression = require('compression');
+const morgan=require('morgan');
+const fs = require('fs');
+const accessLogStream = fs.createWriteStream(
+    path.join(__dirname,'access.log'),
+    {flags:"a"}
+);
+app.use(helmet());
+app.use(compression());
+app.use(morgan("combined",{stream:accessLogStream}));
 
+
+const cors=require('cors');
+app.use(cors());
 const db=require('./utils/db-connection');
 const expenseRoutes=require('./Routes/expenseRoutes');
 const userRoutes=require('./Routes/userRoutes');
@@ -22,8 +37,6 @@ const  downloadRoutes=require('./Routes/downloadRoutes');
 require('./models');
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-const cors=require('cors');
-app.use(cors());
 app.use('/user',downloadRoutes);
 app.use('/password', resetRoutes);
 app.use('/update', updateRoutes);
@@ -34,9 +47,10 @@ app.use('/expenseUser',userRoutes);
 app.use('/login',loginRoutes);
 app.use('/premium',paymentRoutes);
 app.use('/premium', premiumRoutes);
-// db.sync({alter:true}).then(()=>{
-//    }) 
-const port = 4000;
+
+
+
+const port = process.env.PORT || 4000;
 app.listen(port,()=>{
     console.log(`sever is runing on port ${port}`);
 })
